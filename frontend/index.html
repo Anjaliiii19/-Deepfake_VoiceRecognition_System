@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deepfake Voice Detection System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-mark">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="16" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 2"/>
+        <circle cx="18" cy="18" r="8" stroke="var(--accent)" stroke-width="1"/>
+        <line x1="18" y1="2" x2="18" y2="10" stroke="var(--accent)" stroke-width="1.5"/>
+        <line x1="18" y1="26" x2="18" y2="34" stroke="var(--accent)" stroke-width="1.5"/>
+        <line x1="2" y1="18" x2="10" y2="18" stroke="var(--accent)" stroke-width="1.5"/>
+        <line x1="26" y1="18" x2="34" y2="18" stroke="var(--accent)" stroke-width="1.5"/>
+        <circle cx="18" cy="18" r="2" fill="var(--accent)"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <span class="header-eyebrow">FORENSIC AUDIO ANALYSIS</span>
+      <h1 class="header-title">Deepfake Voice<br>Detection System</h1>
+    </div>
+    <div class="header-badge">
+      <span class="badge-dot"></span>
+      <span>SYSTEM ONLINE</span>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Upload Card -->
+  <section class="card upload-card" id="uploadSection">
+    <div class="card-label">AUDIO INPUT</div>
+
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M24 4 L24 32" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 22 L24 32 L34 22" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 36 L8 42 L40 42 L40 36" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="32" r="3" fill="var(--accent)" opacity="0.3"/>
+        </svg>
+      </div>
+      <p class="drop-title">Drop audio file here</p>
+      <p class="drop-sub">or click to browse &nbsp;·&nbsp; WAV, MP3, FLAC, OGG</p>
+      <input type="file" id="fileInput" accept=".wav,.mp3,.flac,.ogg,.m4a" hidden />
+    </div>
+
+    <!-- Selected file info -->
+    <div class="file-info" id="fileInfo" hidden>
+      <div class="file-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="3" y="1" width="14" height="18" rx="2" stroke="var(--accent)" stroke-width="1.2"/>
+          <path d="M7 7h6M7 11h4" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="file-meta">
+        <span class="file-name" id="fileName">–</span>
+        <span class="file-size" id="fileSize">–</span>
+      </div>
+      <button class="file-remove" id="fileRemove" title="Remove">✕</button>
+    </div>
+
+    <!-- Waveform canvas -->
+    <div class="waveform-wrap" id="waveformWrap" hidden>
+      <canvas id="waveformCanvas" height="56"></canvas>
+      <div class="waveform-label">WAVEFORM PREVIEW</div>
+    </div>
+
+    <button class="btn-check" id="btnCheck" disabled>
+      <span class="btn-text">CHECK VOICE</span>
+      <svg class="btn-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="hint-row">
+      <span>Max file size: 20 MB</span>
+      <span>Min duration: 0.5 s</span>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <section class="card loading-card" id="loadingCard" hidden>
+    <div class="card-label">ANALYSIS IN PROGRESS</div>
+    <div class="loader-rings">
+      <div class="ring ring1"></div>
+      <div class="ring ring2"></div>
+      <div class="ring ring3"></div>
+      <div class="loader-dot"></div>
+    </div>
+    <p class="loading-msg" id="loadingMsg">Extracting MFCC features…</p>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section class="card result-card" id="resultCard" hidden>
+    <div class="card-label">ANALYSIS RESULT</div>
+
+    <div class="result-verdict" id="resultVerdict">
+      <div class="verdict-icon" id="verdictIcon"></div>
+      <div class="verdict-label" id="verdictLabel">–</div>
+      <div class="verdict-sub" id="verdictSub">–</div>
+    </div>
+
+    <div class="confidence-section">
+      <div class="conf-row">
+        <span class="conf-name">Human Voice</span>
+        <div class="conf-bar-wrap">
+          <div class="conf-bar human-bar" id="humanBar" style="width:0%"></div>
+        </div>
+        <span class="conf-pct" id="humanPct">0%</span>
+      </div>
+      <div class="conf-row">
+        <span class="conf-name">AI Generated</span>
+        <div class="conf-bar-wrap">
+          <div class="conf-bar ai-bar" id="aiBar" style="width:0%"></div>
+        </div>
+        <span class="conf-pct" id="aiPct">0%</span>
+      </div>
+    </div>
+
+    <div class="result-meta" id="resultMeta"></div>
+
+    <button class="btn-reset" id="btnReset">
+      ↩ Analyse Another File
+    </button>
+  </section>
+
+  <!-- Error -->
+  <section class="card error-card" id="errorCard" hidden>
+    <div class="card-label">ERROR</div>
+    <div class="error-icon">⚠</div>
+    <p class="error-msg" id="errorMsg">Something went wrong.</p>
+    <button class="btn-reset" id="btnResetErr">↩ Try Again</button>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>MFCC · Random Forest · Librosa</span>
+  <span class="footer-sep">|</span>
+  <span>Confidence scores are probabilistic, not absolute</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
